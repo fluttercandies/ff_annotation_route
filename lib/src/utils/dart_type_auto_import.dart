@@ -1,7 +1,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart' as at;
-import 'package:analyzer/src/dart/ast/to_source_visitor.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:io/ansi.dart';
 import 'package:meta/meta.dart';
@@ -109,14 +110,10 @@ class DartTypeAutoImportHelper {
     String? defaultValueCode;
     // remove default prefix if has
     if (parameter.hasDefaultValue && parameter.constantInitializer != null) {
-      final StringBuffer sb = StringBuffer();
-      parameter.constantInitializer!.accept<void>(
-        MyToSourceVisitor(
-          sink: sb,
-          prefixes: prefixes,
-        ),
+      defaultValueCode = stripImportPrefixes(
+        parameter.constantInitializer!,
+        prefixes,
       );
-      defaultValueCode = sb.toString();
     }
     // add auto import prefix
     if (defaultValueCode != null) {
@@ -327,41 +324,95 @@ class DartType {
   int get hashCode => Object.hash(dartType, alias);
 }
 
-class MyToSourceVisitor extends ToSourceVisitor {
-  MyToSourceVisitor({
-    required StringSink sink,
-    required this.prefixes,
-  }) : super(sink);
+@visibleForTesting
+String stripImportPrefixes(AstNode root, List<String> prefixes) {
+  if (prefixes.isEmpty) {
+    return root.toSource();
+  }
+  final Set<Token> skippedTokens = Set<Token>.identity();
+  root.accept(_PrefixTokenCollector(prefixes, skippedTokens));
+  if (skippedTokens.isEmpty) {
+    return root.toSource();
+  }
+  final StringBuffer sb = StringBuffer();
+  int lastEnd = -1;
+  int? lastCodeUnit;
+  bool pendingSpace = false;
+
+  for (
+    Token? token = root.beginToken;
+    token != null && !token.isEof;
+    token = token.next
+  ) {
+    final bool validOffsets = lastEnd >= 0 && token.offset >= lastEnd;
+    if (skippedTokens.contains(token)) {
+      if (sb.isNotEmpty && validOffsets && token.offset > lastEnd) {
+        pendingSpace = true;
+      }
+      if (token.end >= 0 && token.end >= lastEnd) {
+        lastEnd = token.end;
+      }
+    } else {
+      final String lexeme = token.lexeme;
+      if (lexeme.isNotEmpty) {
+        if (sb.isNotEmpty) {
+          final bool needsSpace =
+              pendingSpace ||
+              (validOffsets
+                  ? token.offset > lastEnd
+                  : lastCodeUnit != null &&
+                      _isWordChar(lastCodeUnit) &&
+                      _isWordChar(lexeme.codeUnitAt(0)));
+          if (needsSpace) {
+            sb.write(' ');
+          }
+        }
+        pendingSpace = false;
+        sb.write(lexeme);
+        lastCodeUnit = lexeme.codeUnitAt(lexeme.length - 1);
+        if (token.end >= 0) {
+          lastEnd = token.end;
+        }
+      }
+    }
+    if (identical(token, root.endToken)) {
+      break;
+    }
+  }
+
+  return sb.toString();
+}
+
+bool _isWordChar(int code) =>
+    (code >= 0x30 && code <= 0x39) ||
+    (code >= 0x41 && code <= 0x5A) ||
+    (code >= 0x61 && code <= 0x7A) ||
+    code == 0x5F ||
+    code == 0x24;
+
+class _PrefixTokenCollector extends RecursiveAstVisitor<void> {
+  _PrefixTokenCollector(this.prefixes, this.skippedTokens);
 
   final List<String> prefixes;
+  final Set<Token> skippedTokens;
 
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
-    // remove default prefix
-    if (!prefixes.contains(node.prefix.name)) {
-      _visitNode(node.prefix);
-      sink.write('.');
+    if (prefixes.contains(node.prefix.name)) {
+      skippedTokens
+        ..add(node.prefix.token)
+        ..add(node.period);
     }
-
-    _visitNode(node.identifier);
+    super.visitPrefixedIdentifier(node);
   }
 
   @override
   void visitImportPrefixReference(ImportPrefixReference node) {
-    // remove default prefix
-    if (!prefixes.contains(node.name.lexeme)) {
-      sink.write(node.name.lexeme);
-      sink.write('.');
+    if (prefixes.contains(node.name.lexeme)) {
+      skippedTokens
+        ..add(node.name)
+        ..add(node.period);
     }
-  }
-
-  /// Print the given [node], printing the [prefix] before the node,
-  /// and [suffix] after the node, if it is non-`null`.
-  void _visitNode(AstNode? node, {String prefix = '', String suffix = ''}) {
-    if (node != null) {
-      sink.write(prefix);
-      node.accept(this);
-      sink.write(suffix);
-    }
+    super.visitImportPrefixReference(node);
   }
 }
