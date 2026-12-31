@@ -2,7 +2,7 @@ import 'package:example_go_router/example_go_router_routes.dart';
 import 'package:example_go_router/src/router/interceptors/interface.dart';
 import 'package:example_go_router/src/user.dart';
 import 'package:ff_annotation_route_library/ff_annotation_route_library.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PermissionInterceptor extends IPermissionInterceptor {
   const PermissionInterceptor();
