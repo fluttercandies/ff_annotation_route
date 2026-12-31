@@ -1,3 +1,7 @@
+## Unreleased
+
+* Correct the declared Dart SDK floor to 3.10.0, which is already required by the runtime dependencies used in 12.x. This changes package metadata only; no previously resolvable 12.x configuration is removed.
+
 ## 12.1.1
 
 * Support `package:analyzer` v14.

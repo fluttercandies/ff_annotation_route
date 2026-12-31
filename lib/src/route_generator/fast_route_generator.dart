@@ -185,10 +185,9 @@ class FastRouteGenerator extends RouteGeneratorBase {
               final SetOrMapLiteral setOrMapLiteralImpl = expression;
               final bool isCodes = key == 'codes:';
               if (setOrMapLiteralImpl.elements.isNotEmpty) {
-                final Map<String, dynamic> map =
-                    isCodes
-                        ? codes ??= <String, String>{}
-                        : exts ??= <String, dynamic>{};
+                final Map<String, dynamic> map = isCodes
+                    ? codes ??= <String, String>{}
+                    : exts ??= <String, dynamic>{};
                 for (final CollectionElement element
                     in setOrMapLiteralImpl.elements) {
                   final MapLiteralEntry entry = element as MapLiteralEntry;
@@ -283,9 +282,9 @@ class FastRouteGenerator extends RouteGeneratorBase {
           (Annotation e) => _functionalWidgetAnnotations.contains(e.name.name),
         );
         if (isFuncWidget) {
-          final Iterable<PartDirective> parts =
-              (node.parent as CompilationUnit).directives
-                  .whereType<PartDirective>();
+          final Iterable<PartDirective> parts = (node.parent as CompilationUnit)
+              .directives
+              .whereType<PartDirective>();
           final String funcName = node.name.toString();
           final String className = funcName2ClassName(funcName);
           for (final PartDirective part in parts) {
@@ -295,11 +294,10 @@ class FastRouteGenerator extends RouteGeneratorBase {
             if (_partClassDeclarations.containsKey(path)) {
               classes = _partClassDeclarations[path]!;
             } else {
-              final CompilationUnit astRoot =
-                  parseFile(
-                    path: path,
-                    featureSet: FeatureSet.latestLanguageVersion(),
-                  ).unit;
+              final CompilationUnit astRoot = parseFile(
+                path: path,
+                featureSet: FeatureSet.latestLanguageVersion(),
+              ).unit;
               classes = astRoot.declarations.whereType<ClassDeclaration>();
               _partClassDeclarations[path] = classes;
             }

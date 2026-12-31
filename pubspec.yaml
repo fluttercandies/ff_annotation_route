@@ -10,7 +10,7 @@ topics:
   - route-guard
 
 environment:
-  sdk: ^3.7.0
+  sdk: ^3.10.0
 
 dependencies:
   ff_annotation_route_core: ^2.1.1

@@ -61,14 +61,13 @@ abstract class RouteGeneratorBase {
         if (isRoot) {
           classNames = <String>[];
         }
-        String import =
-            isRoot
-                ? "import '${info.export}'"
-                : packageImport.replaceRange(
-                  packageImport.length - 1,
-                  null,
-                  '',
-                );
+        String import = isRoot
+            ? "import '${info.export}'"
+            : packageImport.replaceRange(
+                packageImport.length - 1,
+                null,
+                '',
+              );
         for (final RouteInfoBase route in info.routes) {
           if (route.classNameConflictPrefix != null) {
             sb.write('$import as ${route.classNameConflictPrefix};\n');
@@ -147,11 +146,10 @@ abstract class RouteGeneratorBase {
 
     final StringBuffer sb = StringBuffer();
 
-    final List<RouteInfoBase> routes =
-        _fileInfoList
-            .map((FileInfo it) => it.routes)
-            .expand((List<RouteInfoBase> it) => it)
-            .toList();
+    final List<RouteInfoBase> routes = _fileInfoList
+        .map((FileInfo it) => it.routes)
+        .expand((List<RouteInfoBase> it) => it)
+        .toList();
 
     if (nodes != null && nodes.isNotEmpty) {
       routes.addAll(
@@ -359,8 +357,9 @@ abstract class RouteGeneratorBase {
       g = '.g';
     }
 
-    final String fileNamePrefix =
-        isRoot ? Args().routeFileNamePrefix(packageName) : packageName;
+    final String fileNamePrefix = isRoot
+        ? Args().routeFileNamePrefix(packageName)
+        : packageName;
     final String name = '${fileNamePrefix}_route$g.dart';
     String routePath;
     if (isRoot && Args().outputPath != null) {

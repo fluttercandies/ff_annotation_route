@@ -31,9 +31,8 @@ class PackageGraph {
     );
 
     final Map<String, PackageNode> nodes = <String, PackageNode>{};
-    final List<Package> packages =
-        packageConfigResult.config.packages.toList()
-          ..sort((Package a, Package b) => a.name.compareTo(b.name));
+    final List<Package> packages = packageConfigResult.config.packages.toList()
+      ..sort((Package a, Package b) => a.name.compareTo(b.name));
 
     for (final Package package in packages) {
       nodes[package.name] = PackageNode(

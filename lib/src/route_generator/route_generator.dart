@@ -144,8 +144,10 @@ class RouteGenerator extends RouteGeneratorBase {
   ) async {
     final widgetFunctionMap = <String, DartObject>{};
 
-    for (final TopLevelFunctionElement functionElement in fileElement.functions
-        .map((TopLevelFunctionFragment e) => e.element)) {
+    for (final TopLevelFunctionElement functionElement
+        in fileElement.functions.map(
+          (TopLevelFunctionFragment e) => e.element,
+        )) {
       final String? functionName = functionElement.name;
       if (functionName == null) {
         continue;
@@ -258,12 +260,11 @@ class RouteGenerator extends RouteGeneratorBase {
           }
         }
       }
-      argumentImports =
-          reader
-              .peek('argumentImports')
-              ?.listValue
-              .map((e) => e.toStringValue()!)
-              .toList();
+      argumentImports = reader
+          .peek('argumentImports')
+          ?.listValue
+          .map((e) => e.toStringValue()!)
+          .toList();
       final bool generateFilePath = Args().generateFileImport;
       final List<String>? generateFileImportPackages =
           Args().generateFileImportPackages.value;
@@ -306,31 +307,29 @@ class RouteGenerator extends RouteGeneratorBase {
                 value!.toStringValue()!,
               ),
             ),
-        interceptors:
-            reader.peek('interceptors')?.listValue.map(
-              (e) {
-                final DartObjectImpl object = e as DartObjectImpl;
-                final dartType = object.type;
-                DartTypeAutoImportHelper().findParameterImport(dartType);
-                return FFRouteInterceptor(dartType: dartType);
-              },
-            ).toList(),
-        interceptorTypeStrings:
-            reader.peek('interceptorTypes')?.listValue.map(
-              (e) {
-                final DartObjectImpl object = e as DartObjectImpl;
-                // InterfaceTypeImpl
-                // TypeState
-                // TODO(zmtzawqlp): can't get the type of TypeState
-                return InterceptorType(
-                  className: (object.state as TypeState).toString(),
-                );
+        interceptors: reader.peek('interceptors')?.listValue.map(
+          (e) {
+            final DartObjectImpl object = e as DartObjectImpl;
+            final dartType = object.type;
+            DartTypeAutoImportHelper().findParameterImport(dartType);
+            return FFRouteInterceptor(dartType: dartType);
+          },
+        ).toList(),
+        interceptorTypeStrings: reader.peek('interceptorTypes')?.listValue.map(
+          (e) {
+            final DartObjectImpl object = e as DartObjectImpl;
+            // InterfaceTypeImpl
+            // TypeState
+            // TODO(zmtzawqlp): can't get the type of TypeState
+            return InterceptorType(
+              className: (object.state as TypeState).toString(),
+            );
 
-                // final dartType = (object.type);
-                // DartTypeAutoImportHelper().findParameterImport(dartType);
-                // return InterceptorType(dartType: dartType);
-              },
-            ).toList(),
+            // final dartType = (object.type);
+            // DartTypeAutoImportHelper().findParameterImport(dartType);
+            // return InterceptorType(dartType: dartType);
+          },
+        ).toList(),
       );
     }
 
@@ -382,8 +381,9 @@ class RouteGenerator extends RouteGeneratorBase {
     final ParseStringResult result = parseString(
       content: '$source class _FFRouteAnnotationProbe {}',
     );
-    final ClassDeclaration declaration =
-        result.unit.declarations.whereType<ClassDeclaration>().first;
+    final ClassDeclaration declaration = result.unit.declarations
+        .whereType<ClassDeclaration>()
+        .first;
     final Annotation annotation = declaration.metadata.first;
     return annotation.arguments?.arguments;
   }
@@ -420,14 +420,13 @@ class RouteGenerator extends RouteGeneratorBase {
     if (object == null) {
       return '';
     }
-    final String valueString =
-        object
-            .toString()
-            .replaceFirst(
-              object.type.getDisplayString(withNullability: true),
-              '',
-            )
-            .trim();
+    final String valueString = object
+        .toString()
+        .replaceFirst(
+          object.type.getDisplayString(withNullability: true),
+          '',
+        )
+        .trim();
     // toString() = "${type.getDisplayString(withNullability: false)} ($_state)";
 
     return valueString.substring(1, valueString.length - 1);

@@ -12,10 +12,9 @@ class RouteInfo extends RouteInfoBase {
     required this.classElement,
     required super.fileInfo,
     required this.element,
-  }) : constructors =
-           classElement.constructors
-               .where((e) => e.name.toString() != '_')
-               .toList();
+  }) : constructors = classElement.constructors
+           .where((e) => e.name.toString() != '_')
+           .toList();
 
   final ClassElement classElement;
   final List<ConstructorElement> constructors;
@@ -40,11 +39,10 @@ class RouteInfo extends RouteInfoBase {
           return null;
         }
 
-        String args =
-            rawConstructor
-                .displayString(multiline: false, preferTypeAlias: true)
-                .replaceFirst(rawConstructor.returnType.toString(), '')
-                .trim();
+        String args = rawConstructor
+            .displayString(multiline: false, preferTypeAlias: true)
+            .replaceFirst(rawConstructor.returnType.toString(), '')
+            .trim();
         if (!args.startsWith(className)) {
           args = '$className$args';
         }
@@ -59,10 +57,9 @@ class RouteInfo extends RouteInfoBase {
 
   @override
   String get constructor {
-    final String arguments =
-        Args().isGoRouterOutputTemplate
-            ? 'Map<String, dynamic> safeArguments'
-            : '';
+    final String arguments = Args().isGoRouterOutputTemplate
+        ? 'Map<String, dynamic> safeArguments'
+        : '';
     if (constructors.isNotEmpty) {
       if (constructors.length > 1) {
         String switchCase = '';
@@ -70,13 +67,15 @@ class RouteInfo extends RouteInfoBase {
         for (final ConstructorElement rawConstructor in constructors) {
           final String ctorName = _constructorName(rawConstructor);
           if (ctorName.isEmpty) {
-            defaultCtor = '''
+            defaultCtor =
+                '''
 case '':
 default:
 return ${getConstructorString(rawConstructor)};
 ''';
           } else {
-            switchCase += '''
+            switchCase +=
+                '''
               case '$ctorName':
               return ${getConstructorString(rawConstructor)};
            ''';
@@ -84,7 +83,8 @@ return ${getConstructorString(rawConstructor)};
         }
         switchCase += defaultCtor;
 
-        switchCase = '''
+        switchCase =
+            '''
          (){
       final String ctorName =
               safeArguments[constructorName${Args().argumentsIsCaseSensitive ? '' : '.toLowerCase()'}]?.toString() ?? '';
