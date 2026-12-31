@@ -34,10 +34,9 @@ String formatDart({
 
 (VersionRange? sdk, int? pageWidth) _readConfig(String directory) {
   final pubspecFile = io.File(p.join(directory, 'pubspec.yaml'));
-  final pubspecSource =
-      pubspecFile.existsSync()
-          ? loadYaml(pubspecFile.readAsStringSync()) as Map?
-          : null;
+  final pubspecSource = pubspecFile.existsSync()
+      ? loadYaml(pubspecFile.readAsStringSync()) as Map?
+      : null;
   final VersionRange? sdk;
   final rawSdk = pubspecSource?['environment']?['sdk'] as String?;
   if (rawSdk != null) {
@@ -47,10 +46,9 @@ String formatDart({
   }
 
   final analysisFile = io.File(p.join(directory, 'analysis_options.yaml'));
-  final analysisSource =
-      analysisFile.existsSync()
-          ? loadYaml(analysisFile.readAsStringSync()) as Map?
-          : null;
+  final analysisSource = analysisFile.existsSync()
+      ? loadYaml(analysisFile.readAsStringSync()) as Map?
+      : null;
   final pageWidth = analysisSource?['formatter']?['page_width'] as int?;
   return (sdk, pageWidth);
 }

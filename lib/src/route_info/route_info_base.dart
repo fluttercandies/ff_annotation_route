@@ -102,10 +102,9 @@ abstract class RouteInfoBase {
     final Map<String, String>? codes = route.codes;
     final Map<String, dynamic>? exts = route.exts;
 
-    final String firstLine =
-        description == "''"
-            ? (routeName == "''" ? name : routeName)
-            : description;
+    final String firstLine = description == "''"
+        ? (routeName == "''" ? name : routeName)
+        : description;
 
     String constant = camelName(name)
         .replaceAll('"', '')

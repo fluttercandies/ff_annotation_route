@@ -12,12 +12,12 @@ class FastRouteInfo extends RouteInfoBase {
     this.routePath,
     required this.classDeclaration,
     required super.fileInfo,
-  }) : constructors =
-           classDeclaration.body.members
-               .whereType<ConstructorDeclaration>()
-               .toList(),
-       fields =
-           classDeclaration.body.members.whereType<FieldDeclaration>().toList();
+  }) : constructors = classDeclaration.body.members
+           .whereType<ConstructorDeclaration>()
+           .toList(),
+       fields = classDeclaration.body.members
+           .whereType<FieldDeclaration>()
+           .toList();
 
   final List<ConstructorDeclaration> constructors;
   final List<FieldDeclaration> fields;
@@ -41,10 +41,9 @@ class FastRouteInfo extends RouteInfoBase {
 
   @override
   String get constructor {
-    final String arguments =
-        Args().isGoRouterOutputTemplate
-            ? 'Map<String, dynamic> safeArguments'
-            : '';
+    final String arguments = Args().isGoRouterOutputTemplate
+        ? 'Map<String, dynamic> safeArguments'
+        : '';
     // remove private constructor
     constructors.removeWhere((element) => element.name?.toString() == '_');
     if (constructors.isNotEmpty) {
@@ -54,13 +53,15 @@ class FastRouteInfo extends RouteInfoBase {
         for (final ConstructorDeclaration rawConstructor in constructors) {
           final String ctorName = rawConstructor.name?.toString() ?? '';
           if (ctorName.isEmpty) {
-            defaultCtor = '''
+            defaultCtor =
+                '''
 case '':
 default:
 return ${getConstructorString(rawConstructor)};
 ''';
           } else {
-            switchCase += '''
+            switchCase +=
+                '''
               case '$ctorName':
               return ${getConstructorString(rawConstructor)};
            ''';
@@ -73,7 +74,8 @@ return ${getConstructorString(rawConstructor)};
 
         switchCase += defaultCtor;
 
-        switchCase = '''
+        switchCase =
+            '''
          (){
       final String ctorName =
               safeArguments[constructorName${Args().argumentsIsCaseSensitive ? '' : '.toLowerCase()'}]?.toString() ?? '';

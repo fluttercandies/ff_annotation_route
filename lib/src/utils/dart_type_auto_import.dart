@@ -361,8 +361,8 @@ String stripImportPrefixes(AstNode root, List<String> prefixes) {
               (validOffsets
                   ? token.offset > lastEnd
                   : lastCodeUnit != null &&
-                      _isWordChar(lastCodeUnit) &&
-                      _isWordChar(lexeme.codeUnitAt(0)));
+                        _isWordChar(lastCodeUnit) &&
+                        _isWordChar(lexeme.codeUnitAt(0)));
           if (needsSpace) {
             sb.write(' ');
           }
