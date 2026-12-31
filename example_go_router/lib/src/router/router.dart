@@ -5,8 +5,8 @@ import 'package:example_go_router/src/router/go_router_route_lifecycle.dart';
 import 'package:example_go_router/src/pages/shell_container.dart';
 import 'package:example_go_router/src/router/page_route.dart';
 import 'package:ff_annotation_route_library/ff_annotation_route_library.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'navigator.dart';

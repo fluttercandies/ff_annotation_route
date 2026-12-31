@@ -2,7 +2,7 @@ import 'package:example_go_router/example_go_router_routes.dart';
 import 'package:example_go_router/src/router/go_router_route_lifecycle.dart';
 import 'package:example_go_router/src/router/navigator.dart';
 import 'package:ff_annotation_route_library/ff_annotation_route_library.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 @FFRoute(name: '/index/home', routeName: 'home')

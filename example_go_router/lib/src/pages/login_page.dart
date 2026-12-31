@@ -1,7 +1,7 @@
 import 'package:example_go_router/src/router/navigator.dart';
 import 'package:example_go_router/src/user.dart';
 import 'package:ff_annotation_route_library/ff_annotation_route_library.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../router/go_router_route_lifecycle.dart';
 

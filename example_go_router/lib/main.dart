@@ -5,7 +5,7 @@ import 'package:example_go_router/src/router/interceptors/login_interceptor.dart
 import 'package:example_go_router/src/router/interceptors/permission_interceptor.dart';
 import 'package:example_go_router/src/router/router.dart';
 import 'package:ff_annotation_route_library/ff_annotation_route_library.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 
 void main() {
